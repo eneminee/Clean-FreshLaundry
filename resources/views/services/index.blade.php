@@ -22,7 +22,8 @@
                             <th scope="col" class="ps-3" style="width: 60px;">No</th>
                             <th scope="col">Nama Layanan</th>
                             <th scope="col">Satuan</th>
-                            <th scope="col">Harga</th>
+                            <th scope="col">Harga Minimum</th>
+                            <th scope="col">Harga Maksimum</th>
                             <th scope="col">Durasi</th>
                             <th scope="col" class="text-end pe-3" style="width: 180px;">Aksi</th>
                         </tr>
@@ -41,6 +42,7 @@
                                     <span class="badge text-bg-info">{{ $service->unit }}</span>
                                 </td>
                                 <td>Rp {{ number_format($service->price, 0, ',', '.') }}</td>
+                                <td>Rp {{ number_format($service->effectiveMaxPrice(), 0, ',', '.') }}</td>
                                 <td>{{ $service->duration_hours }} jam</td>
                                 <td class="text-end pe-3">
                                     <div class="d-inline-flex gap-1">
@@ -59,7 +61,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="text-center text-muted py-4">
+                                <td colspan="7" class="text-center text-muted py-4">
                                     Belum ada data layanan. Silakan tambahkan layanan baru.
                                 </td>
                             </tr>

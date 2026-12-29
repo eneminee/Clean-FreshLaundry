@@ -103,6 +103,15 @@ class ServiceController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'unit' => ['required', Rule::in(['kg', 'pcs'])],
             'price' => ['required', 'integer', 'min:1'],
+            'price_max' => [
+                'required',
+                'integer',
+                'min:1',
+                Rule::when(
+                    filter_var($request->input('price'), FILTER_VALIDATE_INT) !== false,
+                    ['gte:price']
+                ),
+            ],
             'duration_hours' => ['required', 'integer', 'min:1'],
         ], [
             'name.required' => 'Nama layanan wajib diisi.',
@@ -110,9 +119,13 @@ class ServiceController extends Controller
             'name.max' => 'Nama layanan maksimal 255 karakter.',
             'unit.required' => 'Satuan wajib dipilih.',
             'unit.in' => 'Satuan hanya boleh kg atau pcs.',
-            'price.required' => 'Harga wajib diisi.',
-            'price.integer' => 'Harga harus berupa bilangan bulat.',
-            'price.min' => 'Harga minimal 1.',
+            'price.required' => 'Harga minimum wajib diisi.',
+            'price.integer' => 'Harga minimum harus berupa bilangan bulat.',
+            'price.min' => 'Harga minimum minimal 1.',
+            'price_max.required' => 'Harga maksimum wajib diisi.',
+            'price_max.integer' => 'Harga maksimum harus berupa bilangan bulat.',
+            'price_max.min' => 'Harga maksimum minimal 1.',
+            'price_max.gte' => 'Harga maksimum harus lebih besar atau sama dengan harga minimum.',
             'duration_hours.required' => 'Durasi pengerjaan wajib diisi.',
             'duration_hours.integer' => 'Durasi pengerjaan harus berupa bilangan bulat.',
             'duration_hours.min' => 'Durasi pengerjaan minimal 1 jam.',

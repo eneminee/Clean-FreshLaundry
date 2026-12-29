@@ -16,6 +16,7 @@ class Service extends Model
         'name',
         'unit',
         'price',
+        'price_max',
         'duration_hours',
     ];
 
@@ -28,8 +29,17 @@ class Service extends Model
     {
         return [
             'price' => 'integer',
+            'price_max' => 'integer',
             'duration_hours' => 'integer',
         ];
+    }
+
+    /**
+     * Harga maksimum efektif layanan (fallback ke harga minimum jika null).
+     */
+    public function effectiveMaxPrice(): int
+    {
+        return $this->price_max ?? $this->price;
     }
 
     /**

@@ -26,9 +26,9 @@
     @enderror
 </div>
 
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-3">
     <div class="col-12 col-sm-6">
-        <label for="price" class="form-label">Harga (Rp)</label>
+        <label for="price" class="form-label">Harga Minimum (Rp)</label>
         <input
             type="number"
             id="price"
@@ -46,22 +46,40 @@
     </div>
 
     <div class="col-12 col-sm-6">
-        <label for="duration_hours" class="form-label">Durasi Pengerjaan (Jam)</label>
+        <label for="price_max" class="form-label">Harga Maksimum (Rp)</label>
         <input
             type="number"
-            id="duration_hours"
-            name="duration_hours"
-            value="{{ old('duration_hours', $service->duration_hours ?? '') }}"
-            class="form-control @error('duration_hours') is-invalid @enderror"
+            id="price_max"
+            name="price_max"
+            value="{{ old('price_max', $service->price_max ?? ($service->price ?? '')) }}"
+            class="form-control @error('price_max') is-invalid @enderror"
             min="1"
             step="1"
-            placeholder="Contoh: 24"
+            placeholder="Contoh: 10000"
             required
         >
-        @error('duration_hours')
+        @error('price_max')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
     </div>
+</div>
+
+<div class="mb-4">
+    <label for="duration_hours" class="form-label">Durasi Pengerjaan (Jam)</label>
+    <input
+        type="number"
+        id="duration_hours"
+        name="duration_hours"
+        value="{{ old('duration_hours', $service->duration_hours ?? '') }}"
+        class="form-control @error('duration_hours') is-invalid @enderror"
+        min="1"
+        step="1"
+        placeholder="Contoh: 24"
+        required
+    >
+    @error('duration_hours')
+        <div class="invalid-feedback">{{ $message }}</div>
+    @enderror
 </div>
 
 <div class="d-flex gap-2">

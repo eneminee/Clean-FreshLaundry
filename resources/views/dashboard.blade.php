@@ -11,11 +11,19 @@
         <div class="card-body p-4">
             <h2 class="h5 card-title">Selamat Datang{{ auth()->user() ? ', ' . auth()->user()->name : '' }}</h2>
             <p class="card-text text-muted mb-3">
-                Gunakan menu navigasi di atas atau tombol di bawah ini untuk mengelola daftar layanan laundry.
+                Gunakan menu navigasi di atas atau tombol di bawah ini untuk mencatat pesanan dan mengelola layanan laundry.
             </p>
-            <a href="{{ route('services.index') }}" class="btn btn-primary">
-                Kelola Layanan
-            </a>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('orders.create') }}" class="btn btn-primary">
+                    + Catat Pesanan
+                </a>
+                <a href="{{ route('orders.index') }}" class="btn btn-outline-primary">
+                    Daftar Pesanan
+                </a>
+                <a href="{{ route('services.index') }}" class="btn btn-outline-secondary">
+                    Kelola Layanan
+                </a>
+            </div>
         </div>
     </div>
 @endsection

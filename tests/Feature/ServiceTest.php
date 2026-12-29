@@ -19,6 +19,7 @@ class ServiceTest extends TestCase
             'name' => 'Cuci Kering',
             'unit' => 'kg',
             'price' => 6000,
+            'price_max' => 8000,
             'duration_hours' => 24,
         ]);
 
@@ -38,6 +39,7 @@ class ServiceTest extends TestCase
             'name' => 'Cuci Kering',
             'unit' => 'kg',
             'price' => 6000,
+            'price_max' => 8000,
             'duration_hours' => 24,
         ]);
 
@@ -54,6 +56,7 @@ class ServiceTest extends TestCase
         $response->assertOk();
         $response->assertSee('bootstrap@5.3.3', false);
         $response->assertSee('Dashboard');
+        $response->assertSee('Pesanan');
         $response->assertSee('Layanan');
         $response->assertSee('/logout', false);
         $response->assertSee('Keluar');
@@ -64,7 +67,7 @@ class ServiceTest extends TestCase
         $service = new Service();
 
         $this->assertSame(
-            ['name', 'unit', 'price', 'duration_hours'],
+            ['name', 'unit', 'price', 'price_max', 'duration_hours'],
             $service->getFillable()
         );
     }
@@ -85,6 +88,7 @@ class ServiceTest extends TestCase
             'name' => 'Cuci Setrika',
             'unit' => 'kg',
             'price' => 7000,
+            'price_max' => 10000,
             'duration_hours' => 48,
         ]);
 
@@ -98,6 +102,7 @@ class ServiceTest extends TestCase
             ->assertOk()
             ->assertSee('Cuci Setrika')
             ->assertSee('Rp 7.000')
+            ->assertSee('Rp 10.000')
             ->assertSee('48 jam');
 
         $this->actingAs($user)->get("/services/{$service->id}/edit")->assertOk();
@@ -106,6 +111,7 @@ class ServiceTest extends TestCase
             'name' => 'Cuci Jas',
             'unit' => 'pcs',
             'price' => 25000,
+            'price_max' => 35000,
             'duration_hours' => 72,
         ]);
 
@@ -117,6 +123,7 @@ class ServiceTest extends TestCase
             'name' => 'Cuci Jas',
             'unit' => 'pcs',
             'price' => 25000,
+            'price_max' => 35000,
             'duration_hours' => 72,
         ]);
     }
@@ -128,16 +135,19 @@ class ServiceTest extends TestCase
             'name' => 'Setrika Saja',
             'unit' => 'kg',
             'price' => 5000,
+            'price_max' => 7000,
             'duration_hours' => 12,
         ]);
 
         $invalidPayloads = [
-            ['name' => '', 'unit' => 'kg', 'price' => 5000, 'duration_hours' => 12, 'errorField' => 'name'],
-            ['name' => 'Test', 'unit' => 'liter', 'price' => 5000, 'duration_hours' => 12, 'errorField' => 'unit'],
-            ['name' => 'Test', 'unit' => 'kg', 'price' => 0, 'duration_hours' => 12, 'errorField' => 'price'],
-            ['name' => 'Test', 'unit' => 'kg', 'price' => '1500.5', 'duration_hours' => 12, 'errorField' => 'price'],
-            ['name' => 'Test', 'unit' => 'pcs', 'price' => 5000, 'duration_hours' => 0, 'errorField' => 'duration_hours'],
-            ['name' => 'Test', 'unit' => 'pcs', 'price' => 5000, 'duration_hours' => '2.5', 'errorField' => 'duration_hours'],
+            ['name' => '', 'unit' => 'kg', 'price' => 5000, 'price_max' => 7000, 'duration_hours' => 12, 'errorField' => 'name'],
+            ['name' => 'Test', 'unit' => 'liter', 'price' => 5000, 'price_max' => 7000, 'duration_hours' => 12, 'errorField' => 'unit'],
+            ['name' => 'Test', 'unit' => 'kg', 'price' => 0, 'price_max' => 7000, 'duration_hours' => 12, 'errorField' => 'price'],
+            ['name' => 'Test', 'unit' => 'kg', 'price' => '1500.5', 'price_max' => 7000, 'duration_hours' => 12, 'errorField' => 'price'],
+            ['name' => 'Test', 'unit' => 'kg', 'price' => 7000, 'price_max' => '', 'duration_hours' => 12, 'errorField' => 'price_max'],
+            ['name' => 'Test', 'unit' => 'kg', 'price' => 7000, 'price_max' => 6000, 'duration_hours' => 12, 'errorField' => 'price_max'],
+            ['name' => 'Test', 'unit' => 'pcs', 'price' => 5000, 'price_max' => 5000, 'duration_hours' => 0, 'errorField' => 'duration_hours'],
+            ['name' => 'Test', 'unit' => 'pcs', 'price' => 5000, 'price_max' => 5000, 'duration_hours' => '2.5', 'errorField' => 'duration_hours'],
         ];
 
         foreach ($invalidPayloads as $payload) {
@@ -161,6 +171,7 @@ class ServiceTest extends TestCase
             'name' => 'Cuci Selimut',
             'unit' => 'pcs',
             'price' => 15000,
+            'price_max' => 25000,
             'duration_hours' => 48,
         ]);
 
@@ -178,6 +189,7 @@ class ServiceTest extends TestCase
             'name' => 'Cuci Kilat',
             'unit' => 'kg',
             'price' => 12000,
+            'price_max' => 15000,
             'duration_hours' => 6,
         ]);
 
