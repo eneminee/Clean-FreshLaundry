@@ -1,2 +1,21 @@
-<h3>Dashboard Laundry</h3>
-<form method="POST" action="/logout">@csrf <button>Keluar</button></form>
+@extends('layouts.app')
+
+@section('title', 'Dashboard - Sistem Laundry')
+
+@section('content')
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h1 class="h3 mb-0">Dashboard Laundry</h1>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+            <h2 class="h5 card-title">Selamat Datang{{ auth()->user() ? ', ' . auth()->user()->name : '' }}</h2>
+            <p class="card-text text-muted mb-3">
+                Gunakan menu navigasi di atas atau tombol di bawah ini untuk mengelola daftar layanan laundry.
+            </p>
+            <a href="{{ route('services.index') }}" class="btn btn-primary">
+                Kelola Layanan
+            </a>
+        </div>
+    </div>
+@endsection
