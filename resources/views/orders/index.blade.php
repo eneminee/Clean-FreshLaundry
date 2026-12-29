@@ -1,19 +1,21 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Pesanan - Sistem Laundry')
+@section('title', 'Daftar Pesanan - Clean & Fresh Laundry')
 
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
-            <h1 class="h3 mb-1">Daftar Pesanan</h1>
-            <p class="text-muted mb-0">Riwayat dan pencarian pencatatan pesanan laundry.</p>
+            <h1 class="h3 cf-page-title mb-1">Daftar Pesanan</h1>
+            <p class="text-muted cf-subtitle mb-0">Riwayat dan pencarian pencatatan pesanan Clean &amp; Fresh Laundry.</p>
         </div>
-        <a href="{{ route('orders.create') }}" class="btn btn-primary">
-            + Catat Pesanan
-        </a>
+        <div class="cf-mobile-actions">
+            <a href="{{ route('orders.create') }}" class="btn btn-primary">
+                + Catat Pesanan
+            </a>
+        </div>
     </div>
 
-    <div class="card shadow-sm border-0 mb-3">
+    <div class="card cf-card mb-3">
         <div class="card-body">
             <form method="GET" action="{{ route('orders.index') }}" class="row g-2 align-items-center">
                 <div class="col-12 col-md-8 col-lg-6">
@@ -22,27 +24,25 @@
                         name="q"
                         value="{{ $search }}"
                         class="form-control"
-                        placeholder="Cari berdasarkan kode pesanan, nama pelanggan, atau nomor HP..."
+                        placeholder="Cari kode pesanan, nama, atau nomor HP..."
                         aria-label="Cari pesanan"
                     >
                 </div>
-                <div class="col-auto">
+                <div class="col-auto d-flex gap-2 cf-mobile-actions">
                     <button type="submit" class="btn btn-outline-primary">Cari</button>
-                </div>
-                @if ($search !== '')
-                    <div class="col-auto">
+                    @if ($search !== '')
                         <a href="{{ route('orders.index') }}" class="btn btn-outline-secondary">Reset</a>
-                    </div>
-                @endif
+                    @endif
+                </div>
             </form>
         </div>
     </div>
 
-    <div class="card shadow-sm border-0">
+    <div class="card cf-card">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+                <table class="table table-hover align-middle mb-0 cf-table">
+                    <thead>
                         <tr>
                             <th scope="col" class="ps-3">Kode</th>
                             <th scope="col">Pelanggan</th>
@@ -58,8 +58,10 @@
                     <tbody>
                         @forelse ($orders as $order)
                             <tr>
-                                <td class="ps-3">
-                                    <span class="fw-semibold">{{ $order->code }}</span>
+                                <td class="ps-3 text-nowrap">
+                                    <a href="{{ route('orders.show', $order) }}" class="fw-semibold text-decoration-none">
+                                        {{ $order->code }}
+                                    </a>
                                 </td>
                                 <td>
                                     <div class="fw-medium">{{ $order->customer->name }}</div>
@@ -71,14 +73,14 @@
                                         <div class="small text-muted">Catatan: {{ $order->condition_note }}</div>
                                     @endif
                                 </td>
-                                <td>{{ $order->quantity }} kg</td>
-                                <td>
+                                <td class="text-nowrap">{{ $order->quantity }} kg</td>
+                                <td class="text-nowrap">
                                     <div class="fw-medium">Rp {{ number_format($order->total, 0, ',', '.') }}</div>
                                     <div class="small text-muted">
                                         Dibayar: Rp {{ number_format($order->paid_amount, 0, ',', '.') }}
                                     </div>
                                 </td>
-                                <td>
+                                <td class="text-nowrap">
                                     @php
                                         $paymentBadge = match ($order->payment_status) {
                                             'lunas' => 'text-bg-success',
@@ -90,16 +92,21 @@
                                         {{ $order->paymentStatusLabel() }}
                                     </span>
                                 </td>
-                                <td>
+                                <td class="text-nowrap">
                                     <span class="badge text-bg-info">{{ $order->statusLabel() }}</span>
                                 </td>
-                                <td class="small">
+                                <td class="small text-nowrap">
                                     {{ $order->estimated_at->format('d/m/Y H:i') }}
                                 </td>
-                                <td class="text-end pe-3">
-                                    <a href="{{ route('orders.print', $order) }}" class="btn btn-sm btn-outline-primary">
-                                        Cetak Nota
-                                    </a>
+                                <td class="text-end pe-3 text-nowrap">
+                                    <div class="d-inline-flex gap-1">
+                                        <a href="{{ route('orders.show', $order) }}" class="btn btn-sm btn-primary">
+                                            Detail
+                                        </a>
+                                        <a href="{{ route('orders.print', $order) }}" class="btn btn-sm btn-outline-primary">
+                                            Cetak Nota
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         @empty

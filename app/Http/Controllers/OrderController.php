@@ -9,7 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator as ValidationValidator;
 use Illuminate\View\View;
 
@@ -131,11 +131,7 @@ class OrderController extends Controller
         $total = $quantity * $unitPrice;
         $paidAmount = (int) $validated['paid_amount'];
 
-        $paymentStatus = match (true) {
-            $paidAmount === 0 => 'belum',
-            $paidAmount < $total => 'dp',
-            default => 'lunas',
-        };
+        $paymentStatus = Order::determinePaymentStatus($paidAmount, $total);
 
         $order = DB::transaction(function () use (
             $request,
@@ -174,6 +170,100 @@ class OrderController extends Controller
     }
 
     /**
+     * Menampilkan halaman detail pesanan beserta kontrol status, pembayaran, dan WhatsApp.
+     */
+    public function show(Order $order): View
+    {
+        $order->load(['customer', 'service', 'user']);
+
+        return view('orders.show', compact('order'));
+    }
+
+    /**
+     * Memperbarui status pesanan secara berurutan (diterima > diproses > selesai > diambil).
+     */
+    public function updateStatus(Request $request, Order $order): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'string', Rule::in(Order::STATUS_SEQUENCE)],
+        ], [
+            'status.required' => 'Status tujuan wajib dipilih.',
+            'status.in' => 'Status pesanan tidak valid.',
+        ]);
+
+        $targetStatus = $validated['status'];
+
+        if (! $order->canTransitionTo($targetStatus)) {
+            $message = 'Perubahan status harus dilakukan secara berurutan (diterima > diproses > selesai > diambil).';
+
+            return redirect()
+                ->route('orders.show', $order)
+                ->withErrors(['status' => $message])
+                ->with('error', $message);
+        }
+
+        if ($targetStatus === 'diambil' && $order->payment_status !== 'lunas') {
+            $message = 'Status "diambil" hanya boleh dipilih jika pembayaran sudah lunas.';
+
+            return redirect()
+                ->route('orders.show', $order)
+                ->withErrors(['status' => $message])
+                ->with('error', $message);
+        }
+
+        $order->update(['status' => $targetStatus]);
+
+        return redirect()
+            ->route('orders.show', $order)
+            ->with('success', 'Status pesanan berhasil diperbarui menjadi ' . $order->statusLabel() . '.');
+    }
+
+    /**
+     * Menambahkan pembayaran dan menghitung ulang status pembayaran secara otomatis.
+     */
+    public function addPayment(Request $request, Order $order): RedirectResponse
+    {
+        $validated = $request->validate([
+            'amount' => ['required', 'integer', 'min:1'],
+        ], [
+            'amount.required' => 'Nominal pembayaran wajib diisi.',
+            'amount.integer' => 'Nominal pembayaran harus berupa bilangan bulat.',
+            'amount.min' => 'Nominal pembayaran minimal Rp 1.',
+        ]);
+
+        $amount = (int) $validated['amount'];
+
+        $errorMessage = DB::transaction(function () use ($order, $amount): ?string {
+            $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
+            $newPaidAmount = $lockedOrder->paid_amount + $amount;
+
+            if ($newPaidAmount > $lockedOrder->total) {
+                return 'Total dibayar tidak boleh melebihi total tagihan (sisa tagihan: Rp '
+                    . number_format($lockedOrder->remainingAmount(), 0, ',', '.')
+                    . ').';
+            }
+
+            $lockedOrder->update([
+                'paid_amount' => $newPaidAmount,
+                'payment_status' => Order::determinePaymentStatus($newPaidAmount, $lockedOrder->total),
+            ]);
+
+            return null;
+        });
+
+        if ($errorMessage !== null) {
+            return redirect()
+                ->route('orders.show', $order)
+                ->withErrors(['amount' => $errorMessage])
+                ->with('error', $errorMessage);
+        }
+
+        return redirect()
+            ->route('orders.show', $order)
+            ->with('success', 'Pembayaran berhasil ditambahkan.');
+    }
+
+    /**
      * Menampilkan halaman cetak 2 nota (pelanggan dan label cucian).
      */
     public function print(Order $order): View
@@ -184,12 +274,20 @@ class OrderController extends Controller
     }
 
     /**
-     * Membuat kode pesanan unik.
+     * Membuat kode pesanan unik dengan bagian acak kriptografis agar sulit ditebak.
      */
     private function generateUniqueCode(): string
     {
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $maxIndex = strlen($alphabet) - 1;
+
         do {
-            $code = 'LDR-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
+            $randomPart = '';
+            for ($i = 0; $i < 8; $i++) {
+                $randomPart .= $alphabet[random_int(0, $maxIndex)];
+            }
+
+            $code = 'LDR-' . now()->format('ymd') . '-' . $randomPart;
         } while (Order::where('code', $code)->exists());
 
         return $code;

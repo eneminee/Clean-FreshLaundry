@@ -1,23 +1,25 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Layanan - Sistem Laundry')
+@section('title', 'Daftar Layanan - Clean & Fresh Laundry')
 
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
-            <h1 class="h3 mb-1">Kelola Layanan</h1>
-            <p class="text-muted mb-0">Daftar paket dan tarif layanan laundry.</p>
+            <h1 class="h3 cf-page-title mb-1">Kelola Layanan</h1>
+            <p class="text-muted cf-subtitle mb-0">Daftar paket dan tarif layanan Clean &amp; Fresh Laundry.</p>
         </div>
-        <a href="{{ route('services.create') }}" class="btn btn-primary">
-            + Tambah Layanan
-        </a>
+        <div class="cf-mobile-actions">
+            <a href="{{ route('services.create') }}" class="btn btn-primary">
+                + Tambah Layanan
+            </a>
+        </div>
     </div>
 
-    <div class="card shadow-sm border-0">
+    <div class="card cf-card">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+                <table class="table table-hover align-middle mb-0 cf-table">
+                    <thead>
                         <tr>
                             <th scope="col" class="ps-3" style="width: 60px;">No</th>
                             <th scope="col">Nama Layanan</th>
@@ -41,10 +43,10 @@
                                 <td>
                                     <span class="badge text-bg-info">{{ $service->unit }}</span>
                                 </td>
-                                <td>Rp {{ number_format($service->price, 0, ',', '.') }}</td>
-                                <td>Rp {{ number_format($service->effectiveMaxPrice(), 0, ',', '.') }}</td>
-                                <td>{{ $service->duration_hours }} jam</td>
-                                <td class="text-end pe-3">
+                                <td class="text-nowrap">Rp {{ number_format($service->price, 0, ',', '.') }}</td>
+                                <td class="text-nowrap">Rp {{ number_format($service->effectiveMaxPrice(), 0, ',', '.') }}</td>
+                                <td class="text-nowrap">{{ $service->duration_hours }} jam</td>
+                                <td class="text-end pe-3 text-nowrap">
                                     <div class="d-inline-flex gap-1">
                                         <a href="{{ route('services.edit', $service) }}" class="btn btn-sm btn-warning">
                                             Edit

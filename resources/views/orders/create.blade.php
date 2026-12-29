@@ -1,16 +1,16 @@
 @extends('layouts.app')
 
-@section('title', 'Catat Pesanan - Sistem Laundry')
+@section('title', 'Catat Pesanan - Clean & Fresh Laundry')
 
 @section('content')
     <div class="row justify-content-center">
         <div class="col-12 col-lg-8">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                    <h1 class="h4 mb-0">Catat Pesanan Baru</h1>
-                    <a href="{{ route('orders.index') }}" class="btn btn-sm btn-outline-secondary">Daftar Pesanan</a>
+            <div class="card cf-card">
+                <div class="card-header cf-card-header py-3 d-flex justify-content-between align-items-center gap-2">
+                    <h1 class="h4 cf-page-title mb-0">Catat Pesanan Baru</h1>
+                    <a href="{{ route('orders.index') }}" class="btn btn-sm btn-outline-primary">Kembali</a>
                 </div>
-                <div class="card-body p-4">
+                <div class="card-body p-3 p-sm-4">
                     @if ($services->isEmpty())
                         <div class="alert alert-warning mb-0">
                             Belum ada layanan tersedia. Silakan
@@ -167,9 +167,9 @@
                                 </div>
                             </div>
 
-                            <div class="d-flex gap-2">
+                            <div class="d-flex flex-wrap gap-2 cf-mobile-actions">
                                 <button type="submit" class="btn btn-primary">Simpan Pesanan</button>
-                                <a href="{{ route('orders.index') }}" class="btn btn-secondary">Batal</a>
+                                <a href="{{ route('orders.index') }}" class="btn btn-outline-secondary">Batal</a>
                             </div>
                         </form>
                     @endif

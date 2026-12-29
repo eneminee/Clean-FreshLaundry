@@ -8,6 +8,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Order extends Model
 {
     /**
+     * Urutan status pengerjaan pesanan.
+     *
+     * @var list<string>
+     */
+    public const STATUS_SEQUENCE = [
+        'diterima',
+        'diproses',
+        'selesai',
+        'diambil',
+    ];
+
+    /**
      * Atribut yang dapat diisi secara massal.
      *
      * @var list<string>
@@ -98,5 +110,54 @@ class Order extends Model
             'diambil' => 'Diambil',
             default => 'Diterima',
         };
+    }
+
+    /**
+     * Menentukan status pembayaran berdasarkan jumlah dibayar dan total tagihan.
+     */
+    public static function determinePaymentStatus(int $paidAmount, int $total): string
+    {
+        return match (true) {
+            $paidAmount <= 0 => 'belum',
+            $paidAmount < $total => 'dp',
+            default => 'lunas',
+        };
+    }
+
+    /**
+     * Mendapatkan status berikutnya sesuai urutan, atau null jika sudah diambil.
+     */
+    public function nextStatus(): ?string
+    {
+        $index = array_search($this->status, self::STATUS_SEQUENCE, true);
+
+        if ($index === false || ! isset(self::STATUS_SEQUENCE[$index + 1])) {
+            return null;
+        }
+
+        return self::STATUS_SEQUENCE[$index + 1];
+    }
+
+    /**
+     * Mengecek apakah status dapat berpindah secara berurutan ke status target.
+     */
+    public function canTransitionTo(string $targetStatus): bool
+    {
+        return $this->nextStatus() === $targetStatus;
+    }
+
+    /**
+     * URL WhatsApp (wa.me) berisi kode nota dan status pesanan.
+     */
+    public function whatsappUrl(): string
+    {
+        $number = $this->customer->whatsappNumber();
+        $message = "Halo {$this->customer->name}, info pesanan laundry Anda:\n"
+            . "Kode Nota: {$this->code}\n"
+            . "Status Pesanan: {$this->statusLabel()}\n"
+            . "Status Pembayaran: {$this->paymentStatusLabel()}\n"
+            . 'Sisa Tagihan: Rp ' . number_format($this->remainingAmount(), 0, ',', '.');
+
+        return 'https://wa.me/' . $number . '?text=' . rawurlencode($message);
     }
 }

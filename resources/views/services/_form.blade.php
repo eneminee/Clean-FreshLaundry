@@ -82,7 +82,7 @@
     @enderror
 </div>
 
-<div class="d-flex gap-2">
+<div class="d-flex flex-wrap gap-2 cf-mobile-actions">
     <button type="submit" class="btn btn-primary">{{ $submitLabel }}</button>
-    <a href="{{ route('services.index') }}" class="btn btn-secondary">Batal</a>
+    <a href="{{ route('services.index') }}" class="btn btn-outline-secondary">Batal</a>
 </div>
