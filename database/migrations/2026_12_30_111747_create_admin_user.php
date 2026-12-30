@@ -11,10 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('admin_user', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-        });
+        if ($p = env('ADMIN_PASSWORD')) {
+            \App\Models\User::firstOrCreate(
+                ['email' => 'admin@laundry.test'],
+                ['name' => 'Admin', 'password' => bcrypt($p)]
+            );
+        }
     }
 
     /**
