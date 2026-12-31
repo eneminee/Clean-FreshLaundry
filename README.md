@@ -69,46 +69,7 @@ docs/                  dokumentasi
 
 ## Database
 
-```mermaid
-erDiagram
-    USERS ||--o{ ORDERS : mencatat
-    CUSTOMERS ||--o{ ORDERS : memesan
-    SERVICES ||--o{ ORDERS : dipilih
-    USERS {
-        bigint id PK
-        string name
-        string email UK
-        string password
-    }
-    CUSTOMERS {
-        bigint id PK
-        string name
-        string phone UK
-    }
-    SERVICES {
-        bigint id PK
-        string name
-        string unit
-        int price
-        int price_max
-        int duration_hours
-    }
-    ORDERS {
-        bigint id PK
-        string code UK
-        bigint customer_id FK
-        bigint service_id FK
-        bigint user_id FK
-        decimal quantity
-        int unit_price
-        int total
-        int paid_amount
-        string status
-        string payment_status
-        datetime estimated_at
-        text condition_note
-    }
-```
+![ERD](docs/erd.png)
 
 ## Instalasi Lokal
 
