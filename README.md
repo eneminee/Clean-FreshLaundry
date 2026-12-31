@@ -69,7 +69,7 @@ docs/                  dokumentasi
 
 ## Database
 
-![ERD](docs/erd.png)
+![ERD](docs/screenshots/erd.png)
 
 ## Instalasi Lokal
 
