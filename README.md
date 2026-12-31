@@ -1,58 +1,196 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Clean & Fresh Laundry
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem informasi pesanan laundry berbasis web untuk mencatat pesanan, mencetak nota, memantau status cucian, dan merekap pendapatan.
 
-## About Laravel
+**Demo:** https://clean-freshlaundry-production.up.railway.app/
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Latar Belakang
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Pencatatan dengan nota fisik membuat nota mudah hilang atau tertukar, dan pelanggan harus datang berulang kali untuk menanyakan status cucian.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Fitur
 
-## Learning Laravel
+**Admin**
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- Login dan logout
+- Kelola layanan (rentang harga dan durasi)
+- Catat pesanan dengan pembayaran belum bayar, DP, atau lunas
+- Cetak nota pelanggan dan label cucian
+- Ubah status: diterima → diproses → selesai → diambil
+- Kirim info pesanan lewat WhatsApp (manual)
+- Laporan harian dan bulanan, ekspor CSV, simpan PDF
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Pelanggan**
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- Cek status cucian dengan kode nota di `/cek`, tanpa login
 
-## Agentic Development
+## Tampilan
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Dashboard
 
-```bash
-composer require laravel/boost --dev
+![Dashboard](docs/screenshots/dashboard.png)
 
-php artisan boost:install
+### Daftar Pesanan
+
+![Pesanan](docs/screenshots/pesanan.png)
+
+### Cetak Nota
+
+![Nota](docs/screenshots/nota.png)
+
+### Cek Status
+
+![Cek Status](docs/screenshots/cek-status.png)
+
+### Tampilan Ponsel
+
+<img src="docs/screenshots/mobile.png" alt="Tampilan ponsel" width="300">
+
+## Teknologi
+
+| Bagian    | Teknologi                     |
+| --------- | ----------------------------- |
+| Bahasa    | PHP 8.4.1 atau lebih baru     |
+| Framework | Laravel 13                    |
+| Database  | MySQL                         |
+| Tampilan  | Blade, Bootstrap 5, Chart.js  |
+| Hosting   | Railway (Dockerfile, PHP 8.5) |
+
+## Struktur Proyek
+
+```
+app/Http/Controllers   logika aplikasi
+app/Models             User, Customer, Service, Order
+database/migrations    struktur database
+resources/views        tampilan Blade
+routes/web.php         daftar route
+docs/                  dokumentasi
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Database
 
-## Contributing
+```mermaid
+erDiagram
+    USERS ||--o{ ORDERS : mencatat
+    CUSTOMERS ||--o{ ORDERS : memesan
+    SERVICES ||--o{ ORDERS : dipilih
+    USERS {
+        bigint id PK
+        string name
+        string email UK
+        string password
+    }
+    CUSTOMERS {
+        bigint id PK
+        string name
+        string phone UK
+    }
+    SERVICES {
+        bigint id PK
+        string name
+        string unit
+        int price
+        int price_max
+        int duration_hours
+    }
+    ORDERS {
+        bigint id PK
+        string code UK
+        bigint customer_id FK
+        bigint service_id FK
+        bigint user_id FK
+        decimal quantity
+        int unit_price
+        int total
+        int paid_amount
+        string status
+        string payment_status
+        datetime estimated_at
+        text condition_note
+    }
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Instalasi Lokal
 
-## Code of Conduct
+Kebutuhan: PHP, Composer, dan MySQL.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+git clone https://github.com/eneminee/Clean-FreshLaundry.git
+cd Clean-FreshLaundry
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-## Security Vulnerabilities
+Buat database `laundry`, lalu atur `.env`:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=laundry
+DB_USERNAME=root
+DB_PASSWORD=
+ADMIN_PASSWORD=isi-password-anda
+```
 
-## License
+```bash
+php artisan migrate
+php artisan serve
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Buka `http://127.0.0.1:8000` dan login dengan `admin@laundry.test` serta password pada `ADMIN_PASSWORD`.
+
+## Deployment (Railway)
+
+1. Buat proyek dari repositori ini, lalu tambahkan database MySQL.
+2. Isi variabel pada layanan aplikasi:
+
+| Variabel         | Nilai                                   |
+| ---------------- | --------------------------------------- |
+| `APP_KEY`        | hasil `php artisan key:generate --show` |
+| `APP_ENV`        | `production`                            |
+| `APP_DEBUG`      | `false`                                 |
+| `APP_URL`        | domain aplikasi, diawali `https://`     |
+| `DB_CONNECTION`  | `mysql`                                 |
+| `DB_URL`         | `${{MySQL.MYSQL_URL}}`                  |
+| `ADMIN_PASSWORD` | password admin                          |
+
+3. Deploy, lalu buat domain di **Settings → Networking**. Migration berjalan otomatis.
+
+## Cara Penggunaan
+
+1. Admin login, lalu menambahkan layanan.
+2. Admin memeriksa dan menimbang pakaian, mencatat pesanan, lalu mencetak nota.
+3. Admin memperbarui status dan menerima pelunasan.
+4. Pelanggan mengecek status dengan kode nota.
+5. Admin melihat dan mengekspor laporan.
+
+## Pengujian
+
+Pengujian black-box TC01–TC19 di lingkungan lokal mencakup layanan, pesanan, pembayaran, cek status, dan laporan. Seluruh skenario lulus.
+
+## Keterbatasan dan Rencana
+
+- Satu nota hanya memuat satu layanan.
+- Notifikasi WhatsApp belum otomatis.
+- Baru ada satu akun admin.
+- Server masih memakai `php artisan serve` pada masa uji coba Railway.
+
+## Tim
+
+| Nama                | Bagian                              |
+| ------------------- | ----------------------------------- |
+| Aulia Febriani      | Analisis masalah dan kebutuhan      |
+| Dea Sandrawati      | Perancangan sistem                  |
+| Fatma Setiawati     | Login dan layanan                   |
+| Tri Okta Anggraini  | Pesanan, pembayaran, dan cek status |
+| Moch Rifandi Husein | Laporan, tampilan, dan UAT          |
+
+Tabel ini menunjukkan bagian yang menjadi tanggung jawab tiap anggota.
+
+## Bantuan Pengembangan
+
+- **Claude:** perencanaan, kode database dan login, perancangan, dan dokumentasi
+- **Antigravity:** kode modul dan tampilan
+- **Pihak kelompok:** instalasi, konfigurasi, dan pengujian
